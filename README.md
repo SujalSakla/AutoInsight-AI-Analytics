@@ -1,56 +1,21 @@
 # AutoInsight
 
-AutoInsight is a Python application for exploring tabular datasets. The goal of the project was to reduce the repetitive work involved in data cleaning, exploratory data analysis (EDA), creating charts and preparing reports.
+AutoInsight is a data analysis project built in Python. Instead of manually cleaning every uploaded dataset and creating charts one by one, the application runs a cleaning and EDA pipeline and displays the results in Streamlit.
 
-The app has a data processing pipeline, a report generator and a Streamlit dashboard. Users can upload a CSV or Excel file, inspect the cleaned data, review charts and ask questions about the dashboard.
+## Workflow
 
-## Features
+Upload a CSV or Excel file in the dashboard. The pipeline then:
 
-- Normalizes missing-value markers, infers column types and cleans common text encoding issues.
-- Identifies ID and constant columns so they do not distort the analysis.
-- Checks relationships between numeric columns and supports reconciliation of detected formulas.
-- Generates EDA summaries, visualizations and HTML reports using Pandas, Matplotlib and Seaborn.
-- Provides an interactive dashboard with chart controls and optional AI-assisted analysis.
-- Supports a local rule-based mode when an external language model is not configured.
+1. Detects missing values, standardizes columns and infers data types.
+2. Filters ID and constant columns, and checks formula relationships in numeric data.
+3. Calculates summary statistics, prepares chart specifications and creates visualizations.
+4. Generates an analysis report and lets the user explore the results through the dashboard.
 
-## How it works
+The chart values are calculated from the processed data using Python. An optional language-model integration helps interpret the results and suggest chart changes. There is also a rule-based local mode.
 
-1. The cleaning pipeline loads and profiles the uploaded data.
-2. The pipeline cleans values, checks column types, handles missing values and calculates summary statistics.
-3. The chart and report modules use the processed data to create visualizations and findings.
-4. The Streamlit interface displays the results and lets the user interact with the dashboard.
+## Run the application
 
-The language model is an optional part of the interface. The data processing and chart calculations are performed in Python.
-
-## Tech stack
-
-| Area | Tools |
-|---|---|
-| Data processing | Python, Pandas, NumPy, SciPy |
-| Visualization | Matplotlib, Seaborn, Apache ECharts |
-| Dashboard | Streamlit |
-| AI integration | OpenAI-compatible API |
-| Packaging | Docker, Docker Compose |
-
-## Project structure
-
-```text
-AutoInsight-AI-Analytics/
-├── auto_data_pipeline.py       # Data cleaning and EDA
-├── auto_data_pipeline_v3.py    # Earlier pipeline implementation
-├── auto_report_pipeline.py     # HTML report generation
-├── auto_insight_dashboard.py   # Streamlit app and chart controls
-├── tests/                      # Pipeline tests
-├── .streamlit/                 # Streamlit configuration
-├── .env.example
-├── requirements.txt
-├── Dockerfile
-└── docker-compose.yml
-```
-
-## Run locally
-
-Use Python 3.11 or a compatible version. Clone the repository and install the dependencies:
+Python 3.11 is recommended.
 
 ```bash
 git clone https://github.com/SujalSakla/AutoInsight-AI-Analytics.git
@@ -58,38 +23,53 @@ cd AutoInsight-AI-Analytics
 python -m pip install -r requirements.txt
 ```
 
-Copy `.env.example` to `.env`. The default setting `LLM7_API_KEY=offline` uses the local analysis mode. To use an external model, enter your own API key and configure `LLM_BASE_URL` and `LLM_MODEL_NAME`.
-
-Start the dashboard:
+Copy `.env.example` to `.env`. The example uses `LLM7_API_KEY=offline`, so you can use the local mode without an AI API key. For the external model, configure your own key, `LLM_BASE_URL` and `LLM_MODEL_NAME`.
 
 ```bash
 streamlit run auto_insight_dashboard.py
 ```
 
-Open the local URL shown by Streamlit and upload a CSV or Excel file.
+Open the link printed in the terminal and upload a dataset.
 
-To run the cleaning pipeline directly:
+### Run the pipelines without the dashboard
+
+Clean and profile your data:
 
 ```bash
 python auto_data_pipeline.py --input path/to/dataset.csv --output-dir pipeline_output
 ```
 
-To generate a report from the cleaned CSV:
+Generate the HTML report:
 
 ```bash
 python auto_report_pipeline.py --input pipeline_output/cleaned_visualization_data.csv --output-dir pipeline_output
 ```
 
-Run the included tests:
+The intermediate datasets and generated reports are written to `pipeline_output/`, which is excluded from Git.
+
+## Main files
+
+| File | Purpose |
+|---|---|
+| `auto_data_pipeline.py` | Cleaning, EDA and data integrity checks |
+| `auto_report_pipeline.py` | Matplotlib/Seaborn charts and HTML reports |
+| `auto_insight_dashboard.py` | Streamlit UI, chart controls and optional AI integration |
+| `auto_data_pipeline_v3.py` | Previous pipeline version |
+| `tests/test_auto_insight.py` | Pipeline tests |
+| `Dockerfile` | Container setup |
+
+Main tools: Python, Pandas, NumPy, SciPy, Matplotlib, Seaborn, ECharts and Streamlit. The optional AI integration uses an OpenAI-compatible API.
+
+## Testing
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-## Data handling
+The included tests cover missing-value normalization, identifier filtering and report generation.
 
-Generated datasets, reports and API keys are kept out of version control. The local mode does not require a language-model API key. If external AI is enabled, requests may include column names, category values, chart statistics and chat messages; do not use sensitive datasets without reviewing the provider's data policies. The dashboard uses Apache ECharts through a CDN.
+## Data privacy
 
-## Project credits
+The local rule-based mode does not require an LLM API key. If you enable an external model, the request can include column names, category values, summary statistics, chart information and chat messages. Use non-sensitive data unless the provider is approved for it. The ECharts library is loaded from a CDN.
 
-This is the Streamlit version of the collaborative AutoInsight project. This repository is maintained by Sujal Sakla.
+This is the Streamlit version of the collaborative AutoInsight project, maintained by Sujal Sakla.
